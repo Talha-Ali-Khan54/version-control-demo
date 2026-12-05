@@ -1,0 +1,24 @@
+name: PR Quality Gate
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for leftover merge conflict markers
+        run: |
+          if grep -rn "<<<<<<<" . --exclude-dir=.git --exclude-dir=.github; then
+            echo "Conflict markers found!"
+            exit 1
+          fi
+          echo "No merge conflict markers found."
+
+      - name: Verify required project files
+        run: |
+          test -f README.md
+          echo "Repository validation passed."
